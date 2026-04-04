@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ResidentController;
+use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -35,6 +36,12 @@ Route::prefix('resident')->middleware(['auth', 'role:resident'])->name('resident
     Route::get('/points', [ResidentController::class, 'points'])->name('points');
     Route::post('/points/redeem', [ResidentController::class, 'redeemReward'])->name('points.redeem');
     Route::delete('/submit/{pickupRequest}', [ResidentController::class, 'cancelPickup'])->name('submit.cancel');
+});
+
+Route::prefix('staff')->middleware(['auth', 'role:staff'])->name('staff.')->group(function () {
+    Route::get('/dashboard', [StaffController::class, 'dashboard'])->name('dashboard');
+    Route::get('/pickups', [StaffController::class, 'pickups'])->name('pickups');
+    Route::post('/pickups/{pickupRequest}/collect', [StaffController::class, 'collect'])->name('pickups.collect');
 });
 
 Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->group(function () {

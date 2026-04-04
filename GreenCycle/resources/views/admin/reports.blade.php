@@ -88,6 +88,7 @@
                         <th>User</th>
                         <th>Zone</th>
                         <th>Waste Type</th>
+                        <th>Driver</th>
                         <th class="text-end pe-4">Weight</th>
                     </tr>
                 </thead>
@@ -100,11 +101,12 @@
                             <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary rounded-pill">{{ $row->user?->zone?->name ?? 'Unknown' }}</span>
                         </td>
                         <td>{{ ucfirst($row->waste_type) }}</td>
+                        <td>{{ $row->staff?->name ?? $row->collection?->staff?->name ?? 'Unknown' }}</td>
                         <td class="text-end pe-4 fw-bold text-success">{{ number_format($row->estimated_weight, 2) }} kg</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center py-5 text-muted">
+                        <td colspan="6" class="text-center py-5 text-muted">
                             <i class="bi bi-clipboard-x fs-2 d-block mb-2"></i>
                             No collection records found for the selected dates/zone.
                         </td>

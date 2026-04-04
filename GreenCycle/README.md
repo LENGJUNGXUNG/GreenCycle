@@ -15,6 +15,10 @@
     - **User Management**: Full CRUD capabilities for managing residents and staff.
     - **Pickup Logistics**: Approve schedules and log collection weights.
     - **Zone Configuration**: Organize service areas for optimized routing.
+- **Staff Portal**:
+    - **Assigned Queue**: View pickups assigned by admin.
+    - **Collection Completion**: Submit collected weight to close jobs.
+    - **Data Sync**: Automatically triggers collection records and resident points.
 
 ### Technical Highlights
 - **Framework**: Laravel 10
@@ -42,8 +46,9 @@
     php artisan migrate --seed
     ```
     *This will create default accounts:*
-    - **Admin**: `admin@greencycle.test` / `password`
-    - **Resident**: `resident@greencycle.test` / `password`
+    - **Admin**: `admin@greencycle.org` / `password123`
+    - **Staff**: `staff@greencycle.org` / `password123`
+    - **Resident**: `resident@greencycle.org` / `password123`
 5.  **Run the Application**
     ```bash
     php artisan serve

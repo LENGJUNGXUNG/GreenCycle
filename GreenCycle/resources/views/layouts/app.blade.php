@@ -86,6 +86,22 @@
             box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
             border-color: #198754;
         }
+
+        /* Shared table and section visual rhythm */
+        .card-header {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
+        }
+        .table thead th {
+            font-size: 0.82rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: #6c757d;
+            font-weight: 700;
+            background: #f8f9fa;
+        }
+        .table td {
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
@@ -109,6 +125,9 @@
                     <a class="sidebar-link {{ request()->routeIs('resident.submit') ? 'active' : '' }}" href="{{ route('resident.submit') }}"><i class="bi bi-truck"></i> Schedule Pickup</a>
                     <a class="sidebar-link {{ request()->routeIs('resident.history') ? 'active' : '' }}" href="{{ route('resident.history') }}"><i class="bi bi-clock-history"></i> My History</a>
                     <a class="sidebar-link {{ request()->routeIs('resident.points') ? 'active' : '' }}" href="{{ route('resident.points') }}"><i class="bi bi-gift"></i> Rewards</a>
+                @elseif(auth()->user()->role === 'staff')
+                    <a class="sidebar-link {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}" href="{{ route('staff.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                    <a class="sidebar-link {{ request()->routeIs('staff.pickups') ? 'active' : '' }}" href="{{ route('staff.pickups') }}"><i class="bi bi-truck"></i> Assigned Pickups</a>
                 @elseif(auth()->user()->role === 'admin')
                     <a class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
                     <a class="sidebar-link {{ request()->routeIs('admin.pickups') ? 'active' : '' }}" href="{{ route('admin.pickups') }}"><i class="bi bi-list-task"></i> Manage Pickups</a>

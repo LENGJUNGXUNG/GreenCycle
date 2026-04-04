@@ -10,6 +10,7 @@ use App\Models\Zone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -74,7 +75,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'role' => ['required', 'in:resident,admin'],
+            'role' => ['required', 'in:resident,staff,admin'],
             'zone_id' => ['nullable', 'exists:zones,id'],
         ]);
 
@@ -140,7 +141,7 @@ class AdminController extends Controller
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
         ]);
 
-        $query = PickupRequest::with(['user.zone'])
+        $query = PickupRequest::with(['user.zone', 'staff:id,name', 'collection.staff:id,name'])
             ->where('status', 'collected');
 
         if (isset($validated['zone_id']) && $validated['zone_id']) {
@@ -172,20 +173,30 @@ class AdminController extends Controller
     public function pickups(): View
     {
         return view('admin.pickups', [
-            'requests' => PickupRequest::with('user:id,name')->latest('pickup_date')->get(),
+            'requests' => PickupRequest::with(['user:id,name', 'staff:id,name', 'collection.staff:id,name'])
+                ->latest('pickup_date')
+                ->get(),
+            'staffUsers' => User::where('role', 'staff')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
-    public function approve(PickupRequest $pickupRequest): RedirectResponse
+    public function approve(Request $request, PickupRequest $pickupRequest): RedirectResponse
     {
+        $validated = $request->validate([
+            'staff_id' => [
+                'required',
+                Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'staff')),
+            ],
+        ]);
+
         if ($pickupRequest->status === 'pending') {
             $pickupRequest->update([
                 'status' => 'approved',
-                'staff_id' => auth()->id(),
+                'staff_id' => (int) $validated['staff_id'],
             ]);
         }
 
-        return back()->with('success', 'Pickup approved.');
+        return back()->with('success', 'Pickup approved and assigned to staff.');
     }
 
     public function collect(Request $request, PickupRequest $pickupRequest): RedirectResponse

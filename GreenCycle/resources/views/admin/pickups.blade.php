@@ -21,8 +21,8 @@
                         <th>Waste Type</th>
                         <th>Est. Weight</th>
                         <th>Collection Date</th>
-                        <th>Status</th>
-                        <th class="text-end pe-4">Actions</th>
+                        <th class="text-nowrap" style="width: 130px;">Status</th>
+                        <th class="pe-4 text-nowrap" style="width: 260px;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -32,7 +32,7 @@
                         <td>{{ ucfirst($request->waste_type) }}</td>
                         <td class="fw-bold">{{ number_format($request->estimated_weight, 2) }} kg</td>
                         <td class="text-muted">{{ $request->pickup_date->format('M d, Y') }}</td>
-                        <td>
+                        <td class="text-nowrap">
                             @if($request->status === 'pending')
                                 <span class="badge bg-warning text-dark border border-warning rounded-pill px-3">Pending</span>
                             @elseif($request->status === 'approved')
@@ -41,28 +41,31 @@
                                 <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3">Collected</span>
                             @endif
                         </td>
-                        <td class="text-end pe-4">
-                            <div class="d-flex justify-content-end flex-wrap gap-2">
+                        <td class="pe-4">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
                                 @if($request->status === 'pending')
-                                    <form method="POST" action="{{ route('admin.pickups.approve', $request) }}">
+                                    <form method="POST" action="{{ route('admin.pickups.approve', $request) }}" class="d-flex gap-2 align-items-center flex-wrap">
                                         @csrf
-                                        <button class="btn btn-sm btn-light text-primary fw-bold border" type="submit">Approve Route</button>
+                                        <select name="staff_id" class="form-select form-select-sm" style="width: 130px" required>
+                                            <option value="" selected disabled>Assign staff</option>
+                                            @foreach($staffUsers as $staff)
+                                                <option value="{{ $staff->id }}">{{ $staff->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button class="btn btn-sm btn-light text-primary fw-bold border" type="submit">Approve</button>
                                     </form>
-                                @endif
-
-                                @if($request->status !== 'collected')
-                                    <form method="POST" action="{{ route('admin.pickups.collect', $request) }}" class="d-flex gap-2 align-items-center">
-                                        @csrf
-                                        <input type="number" step="0.1" min="0.1" name="collected_weight" value="{{ $request->estimated_weight }}" class="form-control form-control-sm border-0 bg-light" style="max-width:90px" placeholder="kg" required>
-                                        <button class="btn btn-sm btn-success fw-bold px-3 shadow-sm" type="submit">Complete</button>
-                                    </form>
-                                @endif
-                                @if($request->status === 'collected')
+                                @elseif($request->status === 'approved')
+                                    <span class="text-muted small fst-italic"><i class="bi bi-person-check me-1"></i>Assigned to {{ $request->staff?->name ?? 'staff' }}</span>
+                                @else
                                     <span class="text-muted small fst-italic"><i class="bi bi-check-circle-fill text-success"></i> Finished</span>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#pickupDetailModal{{ $request->id }}" title="View details">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
                                 @endif
                             </div>
                         </td>
                     </tr>
+
                 @empty
                     <tr>
                         <td colspan="6" class="text-center py-5 text-muted">
@@ -76,4 +79,51 @@
         </div>
     </div>
 </div>
+
+@foreach($requests as $request)
+    @if($request->status === 'collected')
+        <div class="modal fade" id="pickupDetailModal{{ $request->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold"><i class="bi bi-clipboard-data text-success me-2"></i>Pickup Details #{{ $request->id }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pt-2">
+                        <div class="row g-3 small">
+                            <div class="col-6">
+                                <div class="text-muted">Resident</div>
+                                <div class="fw-semibold">{{ $request->user?->name ?? 'Unknown User' }}</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Driver</div>
+                                <div class="fw-semibold">{{ $request->collection?->staff?->name ?? $request->staff?->name ?? 'Unknown' }}</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Waste Type</div>
+                                <div class="fw-semibold">{{ ucfirst($request->waste_type) }}</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Estimated Weight</div>
+                                <div class="fw-semibold">{{ number_format($request->estimated_weight, 2) }} kg</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Pickup Date</div>
+                                <div class="fw-semibold">{{ $request->pickup_date->format('M d, Y') }}</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">Completion Date</div>
+                                <div class="fw-semibold">{{ optional($request->collection?->collected_at)->format('M d, Y h:i A') ?? 'Not available' }}</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="text-muted">Collected Weight</div>
+                                <div class="fw-semibold">{{ $request->collection ? number_format($request->collection->collected_weight, 2) . ' kg' : 'Not available' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+@endforeach
 @endsection

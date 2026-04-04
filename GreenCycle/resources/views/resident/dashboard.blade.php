@@ -1,4 +1,4 @@
-﻿@extends('layouts.app', ['title' => 'Dashboard Overview'])
+@extends('layouts.app', ['title' => 'Dashboard Overview'])
 
 @section('content')
 @php

@@ -79,7 +79,7 @@
                                     <div class="form-group">
                                         <label class="small text-muted fw-bold mb-1">Role</label>
                                         <select class="form-select" name="role" required>
-                                            @foreach(['resident', 'admin'] as $role)
+                                            @foreach(['resident', 'staff', 'admin'] as $role)
                                                 <option value="{{ $role }}" @selected($user->role === $role)>{{ ucfirst($role) }}</option>
                                             @endforeach
                                         </select>

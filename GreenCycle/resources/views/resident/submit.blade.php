@@ -1,113 +1,62 @@
-@extends('layouts.app', ['title' => 'Submit Recycling'])
+@extends('layouts.app', ['title' => 'Request Pickup'])
 
 @section('content')
-<div class="row justify-content-center">
-    <!-- Form Card -->
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+        <h3 class="fw-bold mb-0">Request Pickup</h3>
+        <p class="text-muted mb-0">Submit your recycling pickup request.</p>
+    </div>
+</div>
+
+<div class="row g-4">
     <div class="col-12 col-lg-8">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <div class="card-header bg-success text-white p-4 border-0">
-                <h4 class="fw-bold mb-1"><i class="bi bi-truck me-2"></i> Schedule a Pickup</h4>
-                <p class="mb-0 text-white-50 small">Fill in the details below to request a collection from your registered zone.</p>
-            </div>
-            
-            <form method="POST" action="{{ route('resident.submit.store') }}">
-                @csrf
-                <div class="card-body p-4 p-md-5">
-                    <div class="row g-4">
-                        <!-- Waste Type -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-bold small text-uppercase text-muted">Waste Type</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-recycle text-success"></i></span>
-                                <select name="waste_type" class="form-select border-start-0 ps-0 bg-light" required>
-                                    <option value="" selected disabled>Select material...</option>
-                                    @foreach(['Plastic', 'Paper', 'Metal', 'Glass', 'E-Waste'] as $type)
-                                        <option value="{{ $type }}" @selected(old('waste_type') === $type)>{{ $type }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ route('resident.submit.store') }}" class="row g-3">
+                    @csrf
 
-                        <!-- Estimated Weight -->
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-bold small text-uppercase text-muted">Est. Weight (kg)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-speedometer2 text-success"></i></span>
-                                <input type="number" step="0.1" min="0.1" name="estimated_weight" value="{{ old('estimated_weight') }}" class="form-control border-start-0 ps-0 bg-light" placeholder="e.g. 2.5" required>
-                            </div>
-                        </div>
-
-                        <!-- Pickup Date -->
-                        <div class="col-12">
-                            <label class="form-label fw-bold small text-uppercase text-muted">Preferred Date</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-calendar-event text-success"></i></span>
-                                <input type="date" min="{{ now()->toDateString() }}" name="pickup_date" value="{{ old('pickup_date') }}" class="form-control border-start-0 ps-0 bg-light" required>
-                            </div>
-                            <div class="form-text mt-2"><i class="bi bi-info-circle me-1"></i> Pickups are usually processed between 8 AM and 5 PM.</div>
-                        </div>
+                    <div class="col-12">
+                        <label for="waste_type" class="form-label fw-bold text-muted small text-uppercase">Waste Type</label>
+                        <select name="waste_type" id="waste_type" class="form-select" required>
+                            <option value="" disabled @selected(!old('waste_type'))>Select waste type</option>
+                            @foreach(['Plastic', 'Paper', 'Metal', 'Glass', 'E-Waste'] as $type)
+                                <option value="{{ $type }}" @selected(old('waste_type') === $type)>{{ $type }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                </div>
-                
-                <div class="card-footer bg-light border-0 p-4 text-end">
-                    <button class="btn btn-success rounded-pill px-5 fw-bold shadow-sm hover-scale" type="submit">
-                        <i class="bi bi-check-lg me-1"></i> Submit Request
-                    </button>
-                </div>
-            </form>
+
+                    <div class="col-12 col-md-6">
+                        <label for="estimated_weight" class="form-label fw-bold text-muted small text-uppercase">Estimated Weight (kg)</label>
+                        <input type="number" step="0.1" min="0.1" id="estimated_weight" name="estimated_weight" value="{{ old('estimated_weight') }}" class="form-control" placeholder="e.g. 5.0" required>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="pickup_date" class="form-label fw-bold text-muted small text-uppercase">Pickup Date</label>
+                        <input type="date" id="pickup_date" name="pickup_date" min="{{ now()->toDateString() }}" value="{{ old('pickup_date') }}" class="form-control" required>
+                    </div>
+
+                    <div class="col-12 pt-2">
+                        <button type="submit" class="btn btn-success fw-bold px-4">
+                            <i class="bi bi-check-circle me-1"></i> Submit Request
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
-    
-    <!-- Info Sidebar -->
-    <div class="col-12 col-lg-4 mt-4 mt-lg-0">
-        <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
-            <div class="card-body p-4">
-                <h5 class="fw-bold mb-4 text-dark">Recycling Guidelines</h5>
-                
-                <div class="d-flex mb-3">
-                    <div class="text-success me-3"><i class="bi bi-check-circle-fill fs-5"></i></div>
-                    <div>
-                        <h6 class="fw-bold mb-1">Clean & Dry</h6>
-                        <p class="text-muted small mb-0">Ensure all containers are rinsed and free of food residue.</p>
-                    </div>
-                </div>
-                
-                <div class="d-flex mb-3">
-                    <div class="text-success me-3"><i class="bi bi-check-circle-fill fs-5"></i></div>
-                    <div>
-                        <h6 class="fw-bold mb-1">Separate Items</h6>
-                        <p class="text-muted small mb-0">Keep different material types in separate bags/boxes.</p>
-                    </div>
-                </div>
-                
-                <div class="d-flex mb-3">
-                    <div class="text-success me-3"><i class="bi bi-check-circle-fill fs-5"></i></div>
-                    <div>
-                        <h6 class="fw-bold mb-1">No Hazardous Waste</h6>
-                        <p class="text-muted small mb-0">Batteries and chemicals require special handling.</p>
-                    </div>
-                </div>
 
-                <div class="alert alert-warning border-0 bg-warning bg-opacity-10 text-dark small mt-4">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Note:</strong> Large appliances may require a special bulk pickup request.
-                </div>
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-success me-2"></i>Guidelines</h5>
+                <ul class="text-muted small mb-0 ps-3" style="line-height: 1.8;">
+                    <li>Separate different waste types before pickup.</li>
+                    <li>Provide a realistic weight estimate.</li>
+                    <li>Only future dates are accepted.</li>
+                    <li>Pending requests can be cancelled from history page.</li>
+                </ul>
             </div>
         </div>
     </div>
 </div>
-
-<style>
-    .input-group-text { border-color: #dee2e6; }
-    .form-control:focus, .form-select:focus { 
-        border-color: #198754; 
-        box-shadow: none; 
-        background-color: #fff !important;
-    }
-    .form-control:focus ~ .input-group-text, .form-select:focus ~ .input-group-text {
-        background-color: #fff !important;
-        border-color: #198754;
-    }
-    .hover-scale { transition: transform 0.2s; }
-    .hover-scale:hover { transform: translateY(-2px); }
-</style>
 @endsection
