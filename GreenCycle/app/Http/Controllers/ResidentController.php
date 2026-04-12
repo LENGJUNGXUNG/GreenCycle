@@ -11,10 +11,14 @@ use Illuminate\View\View;
 
 class ResidentController extends Controller
 {
+    /**
+     * Show resident impact metrics and chart datasets.
+     */
     public function dashboard(): View
     {
         $user = Auth::user();
 
+        // Collected requests drive environmental and reward impact numbers.
         $totalWeight = (float) PickupRequest::where('user_id', $user->id)
             ->where('status', 'collected')
             ->sum('estimated_weight');
@@ -22,6 +26,7 @@ class ResidentController extends Controller
         $totalPoints = (int) Point::where('user_id', $user->id)->sum('points');
         $co2Saved = $totalWeight * 1.8;
 
+        // Generate a fixed 6-month series for predictable chart rendering.
         $monthlyRows = PickupRequest::selectRaw("DATE_FORMAT(pickup_date, '%Y-%m') ym, SUM(estimated_weight) total")
             ->where('user_id', $user->id)
             ->where('status', 'collected')
@@ -37,6 +42,7 @@ class ResidentController extends Controller
             $monthValues[] = (float) ($monthlyRows[$key] ?? 0);
         }
 
+        // Breakdown by waste type is used for the dashboard pie chart.
         $wasteRows = PickupRequest::selectRaw('waste_type, SUM(estimated_weight) total')
             ->where('user_id', $user->id)
             ->where('status', 'collected')
@@ -61,11 +67,16 @@ class ResidentController extends Controller
 
     public function createPickup(): View
     {
+        // Form-only page for new pickup creation.
         return view('resident.submit');
     }
 
+    /**
+     * Persist resident pickup request as a pending workflow item.
+     */
     public function storePickup(Request $request): RedirectResponse
     {
+        // Prevent invalid historical scheduling and unrealistic weight values.
         $validated = $request->validate([
             'waste_type' => ['required', 'string', 'max:100'],
             'estimated_weight' => ['required', 'numeric', 'min:0.1', 'max:5000'],
@@ -85,11 +96,13 @@ class ResidentController extends Controller
 
     public function cancelPickup(PickupRequest $pickupRequest): RedirectResponse
     {
+        // Users can only cancel their own request while still pending.
         if ($pickupRequest->user_id !== Auth::id()) {
             abort(403);
         }
 
         if ($pickupRequest->status !== 'pending') {
+            // Once approved/collected, cancellation is blocked to protect workflow integrity.
             return back()->withErrors(['error' => 'Cannot cancel a pickup that has already been processed.']);
         }
 
@@ -98,6 +111,9 @@ class ResidentController extends Controller
         return back()->with('success', 'Pickup request cancelled successfully.');
     }
 
+    /**
+     * Show resident request history ordered by scheduled pickup date.
+     */
     public function history(): View
     {
         return view('resident.history', [
@@ -106,12 +122,16 @@ class ResidentController extends Controller
     }
 
     public const REWARDS = [
+        // Reward catalog keys are used by redeem validation.
         'bottle' => ['name' => 'Eco-Friendly Water Bottle', 'cost' => 500, 'icon' => 'bi-droplet'],
         'bag' => ['name' => 'Reusable Tote Bag', 'cost' => 200, 'icon' => 'bi-bag'],
         'discount5' => ['name' => '$5 Partner Store Discount', 'cost' => 1000, 'icon' => 'bi-tag'],
         'discount10' => ['name' => '$10 Partner Store Discount', 'cost' => 1800, 'icon' => 'bi-tags'],
     ];
 
+    /**
+     * Show rewards page with current balance and points ledger.
+     */
     public function points(): View
     {
         $points = Point::where('user_id', Auth::id())->latest()->get();
@@ -123,6 +143,9 @@ class ResidentController extends Controller
         ]);
     }
 
+    /**
+     * Redeem a reward by creating a negative points transaction.
+     */
     public function redeemReward(Request $request): RedirectResponse
     {
         $request->validate([
@@ -133,8 +156,10 @@ class ResidentController extends Controller
         $reward = self::REWARDS[$rewardKey];
         $cost = $reward['cost'];
 
+        // Recompute live balance from ledger to avoid stale in-memory totals.
         $totalPoints = (int) Point::where('user_id', Auth::id())->sum('points');
 
+        // Guard against negative balances before creating deduction entry.
         if ($totalPoints < $cost) {
             return back()->withErrors(['error' => 'Not enough points to redeem ' . $reward['name'] . '.']);
         }

@@ -67,6 +67,43 @@
             display: inline-block;
             margin-bottom: 15px;
         }
+        .hero-carousel-image {
+            height: 450px;
+            object-fit: cover;
+        }
+
+        @media (max-width: 991.98px) {
+            .hero-section {
+                padding: 72px 0;
+            }
+
+            .hero-carousel-image {
+                height: 360px;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .hero-section {
+                padding: 52px 0;
+            }
+
+            .hero-section h1 {
+                font-size: 2rem;
+            }
+
+            .hero-section .lead {
+                font-size: 1rem !important;
+                margin-bottom: 1.75rem !important;
+            }
+
+            .hero-carousel-image {
+                height: 260px;
+            }
+
+            .points-badge {
+                font-size: 0.85rem;
+            }
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -131,13 +168,13 @@
                         </div>
                         <div class="carousel-inner">
                             <div class="carousel-item active" data-bs-interval="3000">
-                                <img src="https://goloadup.com/wp-content/uploads/2020/01/what-can-go-curbside-recycling-bin.jpg" class="d-block w-100" alt="Sustainable Future" style="height: 450px; object-fit: cover;">
+                                <img src="https://goloadup.com/wp-content/uploads/2020/01/what-can-go-curbside-recycling-bin.jpg" class="d-block w-100 hero-carousel-image" alt="Sustainable Future">
                             </div>
                             <div class="carousel-item" data-bs-interval="3000">
-                                <img src="https://www.ipp.ae/wp-content/uploads/2023/04/recycle.jpg" class="d-block w-100" alt="Community Cleanup" style="height: 450px; object-fit: cover;">
+                                <img src="https://www.ipp.ae/wp-content/uploads/2023/04/recycle.jpg" class="d-block w-100 hero-carousel-image" alt="Community Cleanup">
                             </div>
                             <div class="carousel-item" data-bs-interval="3000">
-                                <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=2070&auto=format&fit=crop" class="d-block w-100" alt="Recycling Station" style="height: 450px; object-fit: cover;">
+                                <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=2070&auto=format&fit=crop" class="d-block w-100 hero-carousel-image" alt="Recycling Station">
                             </div>
                         </div>
                         <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
@@ -183,21 +220,21 @@
                 <p class="text-muted fs-5 mt-2 max-w-2xl mx-auto">The more you recycle, the more you earn. Exchange your GreenCycle points for exclusive shopping vouchers, cash discounts, and eco-friendly merchandise.</p>
             </div>
             <div class="row g-4 justify-content-center">
-                <div class="col-md-3">
+                <div class="col-12 col-md-6 col-lg-4">
                     <div class="card h-100 border-0 shadow-sm text-center p-4">
                         <div class="display-4 text-warning mb-3"><i class="bi bi-ticket-perforated"></i></div>
                         <h5 class="fw-bold">Discount Vouchers</h5>
                         <p class="text-muted small">Get $10, $20, or $50 off at partner grocery stores and eco-friendly brands.</p>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-md-6 col-lg-4">
                     <div class="card h-100 border-0 shadow-sm text-center p-4">
                         <div class="display-4 text-info mb-3"><i class="bi bi-cup-straw"></i></div>
                         <h5 class="fw-bold">Free Items</h5>
                         <p class="text-muted small">Redeem reusable coffee cups, tote bags, metal straws, and more.</p>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-md-6 col-lg-4">
                     <div class="card h-100 border-0 shadow-sm text-center p-4">
                         <div class="display-4 text-success mb-3"><i class="bi bi-cash-coin"></i></div>
                         <h5 class="fw-bold">Cash Rebates</h5>

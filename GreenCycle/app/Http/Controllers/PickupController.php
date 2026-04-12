@@ -17,6 +17,7 @@ class PickupController extends Controller
         try {
             $categories = WasteCategory::orderBy('name')->get();
         } catch (Throwable $exception) {
+            // Allow form rendering during early setup when category table is unavailable.
             $categories = collect();
         }
 
@@ -30,6 +31,7 @@ class PickupController extends Controller
     {
         try {
             $validated = $request->validated();
+            // Fallback user keeps this flow demo-safe in seedless environments.
             $user = User::first() ?? User::factory()->create();
 
             Pickup::create([
@@ -68,6 +70,7 @@ class PickupController extends Controller
             'driver_name' => ['required', 'string', 'max:100'],
         ]);
 
+        // Driver assignment moves pickup to active collection state.
         $pickup->update([
             'assigned_driver' => $validated['driver_name'],
             'status' => 'in_progress',

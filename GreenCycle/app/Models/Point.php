@@ -19,11 +19,13 @@ class Point extends Model
 
     public function user(): BelongsTo
     {
+        // Account affected by this points movement.
         return $this->belongsTo(User::class);
     }
 
     public function pickupRequest(): BelongsTo
     {
+        // Optional source request for earned points entries.
         return $this->belongsTo(PickupRequest::class);
     }
 }

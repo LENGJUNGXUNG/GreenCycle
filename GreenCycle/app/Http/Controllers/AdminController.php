@@ -15,8 +15,12 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    /**
+     * Build admin analytics datasets for growth, waste mix, zone performance, and leaderboard.
+     */
     public function dashboard(): View
     {
+        // Build a complete 12-month time series so chart labels remain stable.
         $growthRows = Collection::selectRaw("DATE_FORMAT(collected_at, '%Y-%m') ym, SUM(collected_weight) total")
             ->groupBy('ym')
             ->pluck('total', 'ym');
@@ -30,11 +34,13 @@ class AdminController extends Controller
             $growthValues[] = (float) ($growthRows[$key] ?? 0);
         }
 
+        // Waste mix is computed from collected pickup requests.
         $wasteRows = PickupRequest::selectRaw('waste_type, SUM(estimated_weight) total')
             ->where('status', 'collected')
             ->groupBy('waste_type')
             ->get();
 
+        // Left joins ensure zones with zero collections still appear in the chart.
         $zoneRows = Zone::query()
             ->leftJoin('users', 'users.zone_id', '=', 'zones.id')
             ->leftJoin('pickup_requests', function ($join) {
@@ -45,6 +51,7 @@ class AdminController extends Controller
             ->select('zones.name', DB::raw('COALESCE(SUM(pickup_requests.estimated_weight), 0) as zone_weight_sum'))
             ->get();
 
+        // Leaderboard aggregates total points per resident.
         $leaderboard = User::where('role', 'resident')
             ->withSum('points as total_points', 'points')
             ->orderByDesc('total_points')
@@ -64,12 +71,16 @@ class AdminController extends Controller
 
     public function users(): View
     {
+        // Load users with zone names to avoid N+1 queries in admin table view.
         return view('admin.users', [
             'users' => User::with('zone:id,name')->latest()->get(),
             'zones' => Zone::orderBy('name')->get(),
         ]);
     }
 
+    /**
+     * Update account profile and role from admin user management screen.
+     */
     public function updateUser(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
@@ -79,13 +90,18 @@ class AdminController extends Controller
             'zone_id' => ['nullable', 'exists:zones,id'],
         ]);
 
+        // Only validated fields are persisted to prevent unsafe mass updates.
         $user->update($validated);
 
         return back()->with('success', 'User updated successfully.');
     }
 
+    /**
+     * Delete a user account from admin panel.
+     */
     public function deleteUser(User $user): RedirectResponse
     {
+        // Guardrail to prevent accidental self-deletion while authenticated.
         if ($user->id === auth()->id()) {
             return back()->with('success', 'You cannot delete your own account while logged in.');
         }
@@ -95,6 +111,9 @@ class AdminController extends Controller
         return back()->with('success', 'User deleted successfully.');
     }
 
+    /**
+     * Display zone management page.
+     */
     public function zones(): View
     {
         return view('admin.zones', [
@@ -102,6 +121,9 @@ class AdminController extends Controller
         ]);
     }
 
+    /**
+     * Create a new service zone.
+     */
     public function storeZone(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -114,6 +136,9 @@ class AdminController extends Controller
         return back()->with('success', 'Zone added successfully.');
     }
 
+    /**
+     * Update an existing service zone.
+     */
     public function updateZone(Request $request, Zone $zone): RedirectResponse
     {
         $validated = $request->validate([
@@ -126,6 +151,9 @@ class AdminController extends Controller
         return back()->with('success', 'Zone updated successfully.');
     }
 
+    /**
+     * Remove a zone from configuration.
+     */
     public function deleteZone(Zone $zone): RedirectResponse
     {
         $zone->delete();
@@ -133,6 +161,9 @@ class AdminController extends Controller
         return back()->with('success', 'Zone deleted successfully.');
     }
 
+    /**
+     * Build filtered collection report data for analytics and export-style review.
+     */
     public function reports(Request $request): View
     {
         $validated = $request->validate([
@@ -141,6 +172,7 @@ class AdminController extends Controller
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
         ]);
 
+        // Reports only consider completed collection events.
         $query = PickupRequest::with(['user.zone', 'staff:id,name', 'collection.staff:id,name'])
             ->where('status', 'collected');
 
@@ -158,6 +190,7 @@ class AdminController extends Controller
 
         $rows = $query->get();
 
+        // Points are summed from transactions linked to the filtered pickup set.
         $rowsPoints = Point::whereIn('pickup_request_id', $rows->pluck('id'))->sum('points');
 
         return view('admin.reports', [
@@ -170,16 +203,23 @@ class AdminController extends Controller
         ]);
     }
 
+    /**
+     * Display pickup queue for assignment and completion visibility.
+     */
     public function pickups(): View
     {
         return view('admin.pickups', [
             'requests' => PickupRequest::with(['user:id,name', 'staff:id,name', 'collection.staff:id,name'])
                 ->latest('pickup_date')
                 ->get(),
+            // Staff list is required for assignment dropdown in pending rows.
             'staffUsers' => User::where('role', 'staff')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
+    /**
+     * Approve pending pickup and assign a staff collector.
+     */
     public function approve(Request $request, PickupRequest $pickupRequest): RedirectResponse
     {
         $validated = $request->validate([
@@ -189,7 +229,9 @@ class AdminController extends Controller
             ],
         ]);
 
+        // Approve is idempotent for non-pending records to avoid invalid state rewrites.
         if ($pickupRequest->status === 'pending') {
+            // Assignment and status update happen together to keep queue state consistent.
             $pickupRequest->update([
                 'status' => 'approved',
                 'staff_id' => (int) $validated['staff_id'],
@@ -199,6 +241,10 @@ class AdminController extends Controller
         return back()->with('success', 'Pickup approved and assigned to staff.');
     }
 
+    /**
+     * Legacy admin-side completion endpoint.
+     * Prefer staff completion flow where possible, but keep this path consistent if used.
+     */
     public function collect(Request $request, PickupRequest $pickupRequest): RedirectResponse
     {
         $validated = $request->validate([
@@ -209,6 +255,7 @@ class AdminController extends Controller
             return back()->with('success', 'Pickup already collected.');
         }
 
+        // Keep collection and point award in a single transaction for data consistency.
         DB::transaction(function () use ($pickupRequest, $validated) {
             $pickupRequest->update([
                 'status' => 'collected',
@@ -226,6 +273,7 @@ class AdminController extends Controller
 
             $pointsEarned = (int) round($validated['collected_weight'] * 10);
 
+            // One positive ledger entry is created when a pickup is completed.
             Point::create([
                 'user_id' => $pickupRequest->user_id,
                 'pickup_request_id' => $pickupRequest->id,

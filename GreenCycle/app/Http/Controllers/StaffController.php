@@ -13,6 +13,9 @@ use Illuminate\View\View;
 
 class StaffController extends Controller
 {
+    /**
+     * Show workload and recent assignments for the authenticated staff member.
+     */
     public function dashboard(): View
     {
         $staffId = Auth::id();
@@ -50,6 +53,7 @@ class StaffController extends Controller
     public function pickups(): View
     {
         return view('staff.pickups', [
+            // Staff only sees requests assigned to their account.
             'requests' => PickupRequest::with('user:id,name')
                 ->where('staff_id', Auth::id())
                 ->whereIn('status', ['approved', 'collected'])
@@ -58,24 +62,31 @@ class StaffController extends Controller
         ]);
     }
 
+    /**
+     * Complete an approved assigned pickup and post resident reward points.
+     */
     public function collect(Request $request, PickupRequest $pickupRequest): RedirectResponse
     {
         $validated = $request->validate([
             'collected_weight' => ['required', 'numeric', 'min:0.1', 'max:5000'],
         ]);
 
+        // Authorization guard: collection updates are restricted to the assigned staff.
         if ($pickupRequest->staff_id !== Auth::id()) {
             abort(403, 'You can only process pickups assigned to you.');
         }
 
         if ($pickupRequest->status === 'collected') {
+            // Safe return on duplicate submission or refresh after completion.
             return back()->with('success', 'Pickup already collected.');
         }
 
+        // Enforce valid state transition approved -> collected.
         if ($pickupRequest->status !== 'approved') {
             return back()->withErrors(['error' => 'Only approved pickups can be marked as collected.']);
         }
 
+        // Persist status, collection, and points in one atomic operation.
         DB::transaction(function () use ($pickupRequest, $validated) {
             $pickupRequest->update([
                 'status' => 'collected',
@@ -92,6 +103,7 @@ class StaffController extends Controller
 
             $pointsEarned = (int) round($validated['collected_weight'] * 10);
 
+            // Upsert avoids duplicate points when the same request is retried.
             Point::updateOrCreate(
                 ['pickup_request_id' => $pickupRequest->id],
                 [

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/about', [PublicController::class, 'about'])->name('about');
 
+// Guest-only auth pages.
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
@@ -23,11 +24,13 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 });
 
+// Shared authenticated endpoints.
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [AuthController::class, 'dashboardRedirect'])->name('dashboard');
 });
 
+// Resident-only features.
 Route::prefix('resident')->middleware(['auth', 'role:resident'])->name('resident.')->group(function () {
     Route::get('/dashboard', [ResidentController::class, 'dashboard'])->name('dashboard');
     Route::get('/submit', [ResidentController::class, 'createPickup'])->name('submit');
@@ -38,12 +41,14 @@ Route::prefix('resident')->middleware(['auth', 'role:resident'])->name('resident
     Route::delete('/submit/{pickupRequest}', [ResidentController::class, 'cancelPickup'])->name('submit.cancel');
 });
 
+// Staff-only operational queue.
 Route::prefix('staff')->middleware(['auth', 'role:staff'])->name('staff.')->group(function () {
     Route::get('/dashboard', [StaffController::class, 'dashboard'])->name('dashboard');
     Route::get('/pickups', [StaffController::class, 'pickups'])->name('pickups');
     Route::post('/pickups/{pickupRequest}/collect', [StaffController::class, 'collect'])->name('pickups.collect');
 });
 
+// Admin-only management and reporting.
 Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     

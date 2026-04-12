@@ -23,11 +23,13 @@ class Collection extends Model
 
     public function pickupRequest(): BelongsTo
     {
+        // Source request that produced this collected record.
         return $this->belongsTo(PickupRequest::class);
     }
 
     public function staff(): BelongsTo
     {
+        // Collector who completed the pickup.
         return $this->belongsTo(User::class, 'staff_id');
     }
 }

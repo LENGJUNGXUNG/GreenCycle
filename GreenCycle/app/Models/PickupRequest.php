@@ -26,21 +26,25 @@ class PickupRequest extends Model
 
     public function user(): BelongsTo
     {
+        // Resident who created the request.
         return $this->belongsTo(User::class);
     }
 
     public function staff(): BelongsTo
     {
+        // Assigned collector (staff account).
         return $this->belongsTo(User::class, 'staff_id');
     }
 
     public function collection(): HasOne
     {
+        // Final measured collection result for this request.
         return $this->hasOne(Collection::class);
     }
 
     public function point(): HasOne
     {
+        // Points entry generated from this request lifecycle.
         return $this->hasOne(Point::class);
     }
 }

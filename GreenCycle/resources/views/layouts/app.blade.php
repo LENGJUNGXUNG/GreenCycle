@@ -102,13 +102,35 @@
         .table td {
             vertical-align: middle;
         }
+
+        .mobile-topbar-title {
+            font-size: 1rem;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 767.98px) {
+            .stat-card:hover {
+                transform: none;
+            }
+
+            .table {
+                font-size: 0.92rem;
+            }
+
+            .dropdown-menu {
+                max-width: calc(100vw - 1rem);
+            }
+        }
     </style>
 </head>
 <body>
+@php
+    $role = auth()->user()->role;
+@endphp
 <div class="container-fluid">
     <div class="row">
         <!-- Sidebar -->
-        <aside class="col-12 col-md-3 col-lg-2 bg-white border-end shadow-sm p-0 d-flex flex-column sidebar">
+        <aside class="col-12 col-md-3 col-lg-2 bg-white border-end shadow-sm p-0 d-none d-md-flex flex-column sidebar">
             <div class="p-4 border-bottom">
                 <a href="{{ route('dashboard') }}" class="text-decoration-none px-2 d-block">
                     <h4 class="fw-bold text-success mb-0 d-flex align-items-center gap-2">
@@ -147,14 +169,71 @@
             </div>
         </aside>
 
+        <!-- Mobile Navigation -->
+        <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+            <div class="offcanvas-header border-bottom">
+                <h5 class="offcanvas-title fw-bold text-success mb-0" id="mobileSidebarLabel">
+                    <i class="bi bi-recycle me-1"></i> GreenCycle
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column p-3">
+                <div class="mb-3 px-2">
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill">
+                        {{ ucfirst($role) }} Portal
+                    </span>
+                </div>
+
+                <div class="nav flex-column gap-2 flex-grow-1">
+                    @if($role === 'resident')
+                        <a class="sidebar-link {{ request()->routeIs('resident.dashboard') ? 'active' : '' }}" href="{{ route('resident.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                        <a class="sidebar-link {{ request()->routeIs('resident.submit') ? 'active' : '' }}" href="{{ route('resident.submit') }}"><i class="bi bi-truck"></i> Schedule Pickup</a>
+                        <a class="sidebar-link {{ request()->routeIs('resident.history') ? 'active' : '' }}" href="{{ route('resident.history') }}"><i class="bi bi-clock-history"></i> My History</a>
+                        <a class="sidebar-link {{ request()->routeIs('resident.points') ? 'active' : '' }}" href="{{ route('resident.points') }}"><i class="bi bi-gift"></i> Rewards</a>
+                    @elseif($role === 'staff')
+                        <a class="sidebar-link {{ request()->routeIs('staff.dashboard') ? 'active' : '' }}" href="{{ route('staff.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                        <a class="sidebar-link {{ request()->routeIs('staff.pickups') ? 'active' : '' }}" href="{{ route('staff.pickups') }}"><i class="bi bi-truck"></i> Assigned Pickups</a>
+                    @elseif($role === 'admin')
+                        <a class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                        <a class="sidebar-link {{ request()->routeIs('admin.pickups') ? 'active' : '' }}" href="{{ route('admin.pickups') }}"><i class="bi bi-list-task"></i> Manage Pickups</a>
+                        <a class="sidebar-link {{ request()->routeIs('admin.users') ? 'active' : '' }}" href="{{ route('admin.users') }}"><i class="bi bi-people"></i> Manage Users</a>
+                        <a class="sidebar-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}" href="{{ route('admin.reports') }}"><i class="bi bi-bar-chart"></i> Reports</a>
+                        <a class="sidebar-link {{ request()->routeIs('admin.zones') ? 'active' : '' }}" href="{{ route('admin.zones') }}"><i class="bi bi-geo-alt"></i> Zones</a>
+                    @endif
+                </div>
+
+                <div class="border-top pt-3 mt-3">
+                    <div class="d-flex align-items-center gap-2 px-2">
+                        <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=198754&color=fff" class="rounded-circle" width="36" height="36" alt="Profile">
+                        <div class="small">
+                            <div class="fw-bold text-dark">{{ auth()->user()->name }}</div>
+                            <div class="text-muted" style="font-size: 0.78rem;">{{ auth()->user()->email }}</div>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}" class="mt-3">
+                        @csrf
+                        <button class="btn btn-outline-danger w-100 fw-bold" type="submit">
+                            <i class="bi bi-box-arrow-right me-1"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <!-- Main Content -->
         <main class="col-12 col-md-9 col-lg-10 p-0 bg-light">
-            <nav class="navbar navbar-expand-lg bg-white shadow-sm px-4 py-2 border-bottom sticky-top">
-                <div class="d-none d-md-block flex-grow-1">
-                    <h5 class="mb-0 fw-bold text-dark">{{ $title ?? 'Dashboard' }}</h5>
+            <nav class="navbar navbar-expand-lg bg-white shadow-sm px-3 px-md-4 py-2 border-bottom sticky-top">
+                <div class="d-flex align-items-center gap-2 flex-grow-1">
+                    <button class="btn btn-light d-md-none border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Open navigation menu">
+                        <i class="bi bi-list fs-4 text-success"></i>
+                    </button>
+                    <h5 class="mb-0 fw-bold text-dark d-md-none mobile-topbar-title">{{ $title ?? 'Dashboard' }}</h5>
+                    <div class="d-none d-md-block">
+                        <h5 class="mb-0 fw-bold text-dark">{{ $title ?? 'Dashboard' }}</h5>
+                    </div>
                 </div>
-                <div class="d-flex align-items-center gap-3 ms-auto">
-                    <div class="dropdown">
+                <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto">
+                    <div class="d-none d-sm-block dropdown">
                         <button class="btn btn-light position-relative rounded-circle p-2 shadow-sm border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-bell fs-5 text-secondary"></i>
                             <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
@@ -199,7 +278,8 @@
                     </div>
                     <div class="dropdown">
                         <button class="btn btn-white dropdown-toggle border-0 fw-bold d-flex align-items-center gap-2" data-bs-toggle="dropdown" type="button">
-                            <span>My Account</span>
+                            <span class="d-none d-sm-inline">My Account</span>
+                            <i class="bi bi-person-circle d-sm-none"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
                             <li>
@@ -213,7 +293,7 @@
                 </div>
             </nav>
 
-            <section class="p-4 p-md-5 fade-in">
+            <section class="p-3 p-md-5 fade-in">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
                         <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}

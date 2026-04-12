@@ -11,9 +11,11 @@ class PublicController extends Controller
     public function home()
     {
         try {
+            // Homepage counters are derived from live collections/users.
             $totalRecycledWeight = (float) Collection::sum('collected_weight');
             $totalUsers = User::count();
         } catch (Throwable $exception) {
+            // Keep public landing page accessible even before DB initialization.
             $totalRecycledWeight = 0;
             $totalUsers = 0;
         }

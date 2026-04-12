@@ -12,6 +12,7 @@ class CheckRole
     {
         $user = $request->user();
 
+        // Block requests when the user is unauthenticated or role is not allowed.
         if (!$user || !in_array($user->role, $roles, true)) {
             abort(403, 'Unauthorized role access.');
         }

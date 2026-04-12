@@ -13,6 +13,9 @@ use Throwable;
 
 class AuthController extends Controller
 {
+    /**
+     * Load zones for registration form; tolerate missing tables during early setup.
+     */
     public function showRegister(): View
     {
         try {
@@ -37,6 +40,7 @@ class AuthController extends Controller
             'zone_id' => ['required', 'exists:zones,id'],
         ]);
 
+        // All self-registered accounts default to resident role.
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -68,6 +72,7 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
         }
 
+        // Regenerate session ID after login to prevent fixation attacks.
         $request->session()->regenerate();
 
         return $this->redirectByRole(Auth::user()->role);
@@ -89,6 +94,7 @@ class AuthController extends Controller
 
     private function redirectByRole(string $role): RedirectResponse
     {
+        // Centralized role redirect mapping keeps route decisions consistent.
         return match ($role) {
             'admin' => redirect()->route('admin.dashboard'),
             'staff' => redirect()->route('staff.dashboard'),

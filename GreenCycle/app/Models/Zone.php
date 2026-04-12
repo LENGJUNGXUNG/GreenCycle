@@ -17,6 +17,7 @@ class Zone extends Model
 
     public function users(): HasMany
     {
+        // Residents mapped to this service zone.
         return $this->hasMany(User::class);
     }
 }
