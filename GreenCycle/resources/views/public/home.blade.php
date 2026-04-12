@@ -292,7 +292,7 @@
     </section>
 
     <!-- Footer -->
-    <footer class="bg-dark text-white py-5">
+    <footer class="bg-white text-white py-5">
         <div class="container">
             <div class="row mb-4">
                 <div class="col-md-6 mb-4 mb-md-0">
@@ -311,7 +311,7 @@
                     <h5 class="fw-bold mb-3">Contact</h5>
                     <ul class="list-unstyled text-muted">
                         <li><i class="bi bi-envelope me-2"></i> support@greencycle.org</li>
-                        <li><i class="bi bi-geo-alt me-2"></i> Southampton, UK</li>
+                        <li><i class="bi bi-geo-alt me-2"></i> Penang, Malaysia</li>
                     </ul>
                 </div>
             </div>

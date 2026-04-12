@@ -27,6 +27,9 @@
                 </thead>
                 <tbody>
                 @forelse($requests as $request)
+                    @php
+                        $canCollectToday = !($request->pickup_date && $request->pickup_date->isFuture());
+                    @endphp
                     <tr>
                         <td class="ps-4 fw-semibold">{{ $request->user?->name ?? 'Unknown User' }}</td>
                         <td>{{ ucfirst($request->waste_type) }}</td>
@@ -41,11 +44,16 @@
                         </td>
                         <td class="text-end pe-4">
                             @if($request->status === 'approved')
-                                <form method="POST" action="{{ route('staff.pickups.collect', $request) }}" class="d-inline-flex gap-2 align-items-center">
-                                    @csrf
-                                    <input type="number" step="0.1" min="0.1" name="collected_weight" value="{{ $request->estimated_weight }}" class="form-control form-control-sm border-0 bg-light" style="max-width:90px" placeholder="kg" required>
-                                    <button class="btn btn-sm btn-success fw-bold px-3 shadow-sm" type="submit">Mark Collected</button>
-                                </form>
+                                @if($canCollectToday)
+                                    <form method="POST" action="{{ route('staff.pickups.collect', $request) }}" class="d-inline-flex gap-2 align-items-center">
+                                        @csrf
+                                        <input type="number" step="0.1" min="0.1" name="collected_weight" value="{{ $request->estimated_weight }}" class="form-control form-control-sm border-0 bg-light" style="max-width:90px" placeholder="kg" required>
+                                        <button class="btn btn-sm btn-success fw-bold px-3 shadow-sm" type="submit">Mark Collected</button>
+                                    </form>
+                                @else
+                                    <button class="btn btn-sm btn-outline-secondary fw-bold" type="button" disabled>Not Yet Available</button>
+                                    <div class="small text-muted mt-1">Available on {{ $request->pickup_date->format('M d, Y') }}</div>
+                                @endif
                             @else
                                 <span class="text-muted small fst-italic"><i class="bi bi-check-circle-fill text-success me-1"></i>Done</span>
                             @endif

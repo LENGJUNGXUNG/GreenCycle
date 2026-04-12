@@ -71,6 +71,18 @@ class StaffController extends Controller
             'collected_weight' => ['required', 'numeric', 'min:0.1', 'max:5000'],
         ]);
 
+        $today = now()->startOfDay();
+        $scheduledDate = $pickupRequest->pickup_date
+            ? \Illuminate\Support\Carbon::parse($pickupRequest->pickup_date)->startOfDay()
+            : null;
+
+        // Business rule: pickup can only be completed on or after the scheduled date.
+        if ($scheduledDate && $today->lt($scheduledDate)) {
+            return back()->withErrors([
+                'error' => 'This pickup can only be completed on or after ' . $scheduledDate->format('d M Y') . '.',
+            ]);
+        }
+
         // Authorization guard: collection updates are restricted to the assigned staff.
         if ($pickupRequest->staff_id !== Auth::id()) {
             abort(403, 'You can only process pickups assigned to you.');
